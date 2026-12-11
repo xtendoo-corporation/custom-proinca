@@ -13,6 +13,9 @@
         "sale",
         "account",
         "web",
+        "account_payment_partner",
+        "account_banking_mandate",
+        "account_banking_sepa_direct_debit",
     ],
     "data": [
         "views/invoice/invoice_document.xml",
