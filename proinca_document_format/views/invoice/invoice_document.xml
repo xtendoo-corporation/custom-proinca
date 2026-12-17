@@ -15,14 +15,14 @@
         </template>
 
         <!--
-            Domiciliaciones (SEPA direct debit, cobro) cuyo modo de pago tiene marcado
-            "Bank account from journals": no imprimir el IBAN de la propia empresa
+            Domiciliaciones (SEPA direct debit, cobro), cualquiera que sea la empresa
+            (Proinca, Training Centre, Soltia): no imprimir el IBAN de la propia empresa
             (diario) sino el IBAN del cliente (mandato SEPA válido o su cuenta), enmascarado.
         -->
         <template id="report_invoice_dd_customer_iban">
             <t t-set="dd_mandate" t-value="o.sudo().mandate_id.filtered(lambda m: m.state == 'valid')"/>
             <t t-set="dd_bank"
-               t-value="dd_mandate.partner_bank_id or o.sudo().partner_bank_id.filtered(lambda b: b.partner_id == o.commercial_partner_id) or o.sudo().commercial_partner_id.bank_ids[:1]"/>
+               t-value="dd_mandate.partner_bank_id or o.sudo().partner_bank_id.filtered(lambda b: b.partner_id == o.commercial_partner_id) or o.sudo().commercial_partner_id.bank_ids.filtered(lambda b: len(b.sanitized_acc_number or '') > 8)[:1]"/>
             <t t-if="dd_bank">
                 <t t-set="dd_iban" t-value="(dd_bank.sanitized_acc_number or '').replace(' ', '')"/>
                 <t t-set="dd_masked"
@@ -39,10 +39,10 @@
         <template id="report_invoice_document_dd_iban"
                   inherit_id="account.report_invoice_document">
             <xpath expr="//p[@t-foreach='o.sudo().partner_banks_to_show()']" position="attributes">
-                <attribute name="t-if">not (o.move_type in ('out_invoice', 'out_receipt') and o.payment_mode_id.payment_type == 'inbound' and o.payment_mode_id.payment_method_id.code == 'sepa_direct_debit' and o.payment_mode_id.show_bank_account_from_journal)</attribute>
+                <attribute name="t-if">not (o.move_type in ('out_invoice', 'out_receipt') and o.payment_mode_id.payment_type == 'inbound' and o.payment_mode_id.payment_method_id.code == 'sepa_direct_debit')</attribute>
             </xpath>
             <xpath expr="//p[@t-foreach='o.sudo().partner_banks_to_show()']" position="after">
-                <t t-if="o.move_type in ('out_invoice', 'out_receipt') and o.payment_mode_id.payment_type == 'inbound' and o.payment_mode_id.payment_method_id.code == 'sepa_direct_debit' and o.payment_mode_id.show_bank_account_from_journal">
+                <t t-if="o.move_type in ('out_invoice', 'out_receipt') and o.payment_mode_id.payment_type == 'inbound' and o.payment_mode_id.payment_method_id.code == 'sepa_direct_debit'">
                     <t t-call="proinca_document_format.report_invoice_dd_customer_iban"/>
                 </t>
             </xpath>
@@ -564,7 +564,7 @@
                     </b>
                 </p>
                 <t t-set="is_dd_customer_iban"
-                   t-value="o.move_type in ('out_invoice', 'out_receipt') and o.payment_mode_id.payment_type == 'inbound' and o.payment_mode_id.payment_method_id.code == 'sepa_direct_debit' and o.payment_mode_id.show_bank_account_from_journal"/>
+                   t-value="o.move_type in ('out_invoice', 'out_receipt') and o.payment_mode_id.payment_type == 'inbound' and o.payment_mode_id.payment_method_id.code == 'sepa_direct_debit'"/>
                 <t t-if="is_dd_customer_iban">
                     <t t-call="proinca_document_format.report_invoice_dd_customer_iban"/>
                 </t>
